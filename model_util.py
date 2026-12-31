@@ -1,13 +1,14 @@
 import json
 import os
+from pathlib import Path
 import urllib.request
 import numpy as np
 from PIL import Image
 import tensorflow as tf
 
-MODEL = "model_ikan.keras"
-HASIL_PATH = "hasil.json"
-DEFAULT_RELEASE_URL = ""  # opsional: isi URL releases/download/... jika tidak pakai Secrets
+MODEL = Path("model_ikan.keras")
+HASIL_PATH = Path("hasil.json")
+DEFAULT_RELEASE_URL = ""  # isi URL releases/download/... jika tidak pakai Secrets
 
 
 def _ambil_url_model() -> str:
@@ -23,17 +24,18 @@ def _ambil_url_model() -> str:
     return DEFAULT_RELEASE_URL.strip()
 
 
-def pastikan_model_ada(model_path: str = MODEL) -> str:
-    if os.path.exists(model_path) and os.path.getsize(model_path) > 0:
-        return model_path
+def pastikan_model_ada(model_path=MODEL) -> Path:
+    path = Path(model_path)
+    if path.exists() and path.stat().st_size > 0:
+        return path
 
     url = _ambil_url_model()
     if not url:
         raise FileNotFoundError(
-            f"Model belum ada di {model_path} dan MODEL_IKAN_URL belum diatur."
+            f"Model belum ada di {path} dan MODEL_IKAN_URL belum diatur."
         )
 
-    tmp_path = f"{model_path}.part"
+    tmp_path = Path(f"{path}.part")
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
     with urllib.request.urlopen(req, timeout=180) as resp:
         status = getattr(resp, "status", 200)
@@ -46,19 +48,20 @@ def pastikan_model_ada(model_path: str = MODEL) -> str:
 
     with open(tmp_path, "wb") as out:
         out.write(data)
-    os.replace(tmp_path, model_path)
-    return model_path
+    tmp_path.replace(path)
+    return path
 
 
-def muat_model(model_path: str = MODEL):
+def muat_model(model_path=MODEL):
     path = pastikan_model_ada(model_path=model_path)
-    return tf.keras.models.load_model(path, compile=False)
+    return tf.keras.models.load_model(str(path), compile=False)
 
 
-def muat_ringkasan_hasil(path: str = HASIL_PATH) -> dict:
-    if not os.path.exists(path):
+def muat_ringkasan_hasil(path=HASIL_PATH) -> dict:
+    p = Path(path)
+    if not p.exists():
         return {}
-    with open(path, "r", encoding="utf-8") as f:
+    with open(p, "r", encoding="utf-8") as f:
         return json.load(f)
 
 
