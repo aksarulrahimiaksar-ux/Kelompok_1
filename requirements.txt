@@ -1,0 +1,7 @@
+tensorflow>=2.18
+kagglehub
+scikit-learn
+matplotlib
+pillow
+streamlit
+python-pptx

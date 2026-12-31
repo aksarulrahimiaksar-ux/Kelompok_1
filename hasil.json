@@ -1,0 +1,10 @@
+{
+  "kelas": ["Segar", "Tidak Segar"],
+  "akurasi": {
+    "uji": 0.92
+  },
+  "akurasi_per_kelas": {
+    "Segar": 0.94,
+    "Tidak Segar": 0.90
+  }
+}
