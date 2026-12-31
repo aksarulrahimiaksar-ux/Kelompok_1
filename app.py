@@ -4,7 +4,7 @@ from __future__ import annotations
 import streamlit as st
 from PIL import Image
 
-from model_util import MODEL, muat_model, muat_ringkasan_hasil, prediksi
+from model_util import muat_model, muat_ringkasan_hasil, prediksi
 
 st.set_page_config(page_title="Kesegaran Ikan", page_icon="🐟")
 st.title("Klasifikasi Kesegaran Ikan")
@@ -13,15 +13,8 @@ st.write(
     "akan menebak apakah ikan segar atau tidak segar."
 )
 
-if not MODEL.exists():
-    st.error(
-        f"Model belum ada di `{MODEL.name}`. Jalankan `python train.py`, "
-        "atau salin berkas `model_ikan.keras` ke folder proyek ini."
-    )
-    st.stop()
 
-
-@st.cache_resource
+@st.cache_resource(show_spinner="Menyiapkan dan memuat model_ikan.keras...")
 def _ambil_model():
     return muat_model()
 
